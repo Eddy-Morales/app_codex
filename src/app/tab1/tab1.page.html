@@ -1,17 +1,86 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>
-      Tab 1
-    </ion-title>
+    <ion-title>Ubicaciones</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Tab 1</ion-title>
+      <ion-title size="large">Ubicaciones</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  <app-explore-container name="Tab 1 page"></app-explore-container>
+  <section class="location-shell">
+    <div class="intro">
+      <h1>Registro GPS</h1>
+      <p>Captura la posicion actual del dispositivo y guarda el historial localmente.</p>
+    </div>
+
+    <ion-button expand="block" size="large" (click)="captureLocation()" [disabled]="isCapturing">
+      <ion-spinner *ngIf="isCapturing" name="crescent"></ion-spinner>
+      <ion-icon *ngIf="!isCapturing" slot="start" name="navigate"></ion-icon>
+      {{ isCapturing ? 'Buscando ubicacion' : 'Registrar ubicacion actual' }}
+    </ion-button>
+
+    <ion-note *ngIf="errorMessage" color="danger" class="status-note">
+      {{ errorMessage }}
+    </ion-note>
+
+    <ion-card *ngIf="latestLocation as location" class="latest-card">
+      <ion-card-header>
+        <ion-card-subtitle>Ultimo registro</ion-card-subtitle>
+        <ion-card-title>
+          {{ formatCoordinate(location.latitude) }}, {{ formatCoordinate(location.longitude) }}
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <dl>
+          <div>
+            <dt>Precision</dt>
+            <dd>{{ location.accuracy !== null ? (location.accuracy | number:'1.0-0') + ' m' : 'No disponible' }}</dd>
+          </div>
+          <div>
+            <dt>Altitud</dt>
+            <dd>{{ location.altitude !== null ? (location.altitude | number:'1.0-0') + ' m' : 'No disponible' }}</dd>
+          </div>
+          <div>
+            <dt>Fecha</dt>
+            <dd>{{ location.recordedAt | date:'medium' }}</dd>
+          </div>
+        </dl>
+
+        <ion-button fill="outline" expand="block" [href]="mapUrl(location)" target="_blank" rel="noopener">
+          <ion-icon slot="start" name="map"></ion-icon>
+          Abrir en mapa
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="history-heading">
+      <h2>Historial</h2>
+      <ion-button *ngIf="locations.length" fill="clear" color="medium" size="small" (click)="clearLocations()">
+        Limpiar
+      </ion-button>
+    </div>
+
+    <ion-list *ngIf="locations.length; else emptyState" lines="full">
+      <ion-item *ngFor="let location of locations">
+        <ion-icon slot="start" name="location"></ion-icon>
+        <ion-label>
+          <h3>{{ formatCoordinate(location.latitude) }}, {{ formatCoordinate(location.longitude) }}</h3>
+          <p>{{ location.recordedAt | date:'medium' }}</p>
+          <p>Precision: {{ location.accuracy !== null ? (location.accuracy | number:'1.0-0') + ' m' : 'No disponible' }}</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <ion-icon name="location-outline"></ion-icon>
+        <h2>Sin ubicaciones guardadas</h2>
+        <p>Presiona el boton principal para crear el primer registro.</p>
+      </div>
+    </ng-template>
+  </section>
 </ion-content>
